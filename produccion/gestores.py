@@ -220,3 +220,79 @@ class GestorOrdenes:
         self._guardar(nuevas)
 
         return replace(actualizada)
+
+    def liberar_orden(self, id_orden, lista_materiales, inventario):
+        orden = self.buscar_orden(id_orden)
+
+        if orden is None:
+            raise OrdenNoEncontradaError(id_orden)
+
+        validar_transicion(
+            orden.estado, EstadoOrden.LIBERADA
+        )
+
+        requerimientos = lista_materiales.calcular_requerimientos(
+            orden.producto_id, orden.cantidad
+        )
+
+        # Validación de unidades de medida
+        for componente in lista_materiales.materiales_producto(
+            orden.producto_id
+        ):
+            material = inventario.buscar_material(
+                componente["material_id"]
+            )
+
+            if material is None:
+                raise ValueError("Material inexistente")
+
+            if material.unidad != componente["unidad"]:
+                raise ValueError("Unidad de material incompatible")
+
+        # Regla de todo o nada
+        inventario.retirar_materiales(requerimientos)
+
+        actualizada = replace(
+            orden, estado=EstadoOrden.LIBERADA
+        )
+
+        nuevas = self.ordenes.copy()
+        nuevas[id_orden] = actualizada
+
+        try:
+            self._guardar(nuevas)
+        except Exception:
+            # Compensar el retiro si falla el guardado
+            for material_id, cantidad in requerimientos.items():
+                inventario.ingresar_stock(material_id, cantidad)
+            raise
+
+        return replace(actualizada)
+
+    def iniciar_produccion(self, id_orden):
+        return self._cambiar_estado(
+            id_orden, EstadoOrden.EN_PRODUCCION
+        )
+
+    def terminar_produccion(self, id_orden):
+        return self._cambiar_estado(
+            id_orden, EstadoOrden.TERMINADA
+        )
+
+    def _cambiar_estado(self, id_orden, nuevo_estado):
+        orden = self.buscar_orden(id_orden)
+
+        if orden is None:
+            raise OrdenNoEncontradaError(id_orden)
+
+        validar_transicion(orden.estado, nuevo_estado)
+
+        actualizada = replace(
+            orden, estado=nuevo_estado
+        )
+
+        nuevas = self.ordenes.copy()
+        nuevas[id_orden] = actualizada
+        self._guardar(nuevas)
+
+        return replace(actualizada)
