@@ -1,0 +1,4 @@
+id_ruta,origen,destino,distancia_km,tiempo_estimado,transportista
+RUTA-01,León,Irapuato,30.0,0.6,Miguel Ángel Torres
+RUTA-02,León,Celaya,95.0,2.0,Rosa Elena Vázquez
+RUTA-03,León,Guanajuato Capital,55.0,1.5,Julián Pérez

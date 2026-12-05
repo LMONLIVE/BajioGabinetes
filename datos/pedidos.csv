@@ -1,0 +1,7 @@
+id_pedido,id_cliente,producto,cantidad,origen,destino,fecha_pedido,estado,id_ruta
+PED-0001,CLI-010,Láminas de acero calibre 20,40,León,Guanajuato Capital,2026-09-15,en_transito,RUTA-03
+PED-0002,CLI-011,Tornillos hexagonales 1/4 pulg,500,León,Irapuato,2026-09-16,pendiente,RUTA-01
+PED-0003,CLI-012,Cable eléctrico calibre 12 AWG,200,León,Celaya,2026-09-14,entregado,RUTA-02
+PED-0006,CLI-012,Alambre recocido,25,León,Irapuato,2026-09-21,pendiente,
+PED-0007,CLI-012,"Cable eléctrico, calibre 12",50,León,Celaya,2026-10-29,pendiente,RUTA-02
+PED-0010,CLI-012,"Cable eléctrico, calibre 12",50,León,Celaya,2026-10-29,pendiente,
