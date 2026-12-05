@@ -1,0 +1,5 @@
+producto_id,material_id,nombre,unidad,cantidad_por_gabinete
+GAB-400,MP-001,Lámina de acero calibre 20,kg,6
+GAB-400,MP-002,"Tornillo hexagonal 1/4""",pieza,16
+GAB-400,MP-003,Pintura industrial gris RAL 7035,L,0.5
+GAB-400,MP-004,Cable eléctrico calibre 12 AWG,m,3
