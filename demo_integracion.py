@@ -61,6 +61,17 @@ def main():
         print("\nPedido listo antes de producir:")
         print(servicio.pedido_listo("PED-0101"))
 
+        # Validar despacho anticipado
+        print("\n--- Intento de despacho anticipado ---")
+
+        try:
+            pedidos.cambiar_estado("PED-0101", "en_transito")
+        except ValueError as error:
+            print("Despacho rechazado:", error)
+            assert "orden de producción terminada" in str(error)
+        else:
+            raise AssertionError("El despacho debió rechazarse")
+
         print("\n--- Liberar orden ---")
         print(servicio.liberar_orden("OP-0001"))
 
@@ -73,13 +84,18 @@ def main():
         print("\nPedido listo después de producir:")
         print(servicio.pedido_listo("PED-0101"))
 
+        assert pedidos.verificador_produccion("PED-0101")
+
         print("\n--- Inventario restante ---")
+
         for material in inventario.listar_materiales():
             print(
                 material.material_id,
                 material.inventario_actual,
                 material.unidad
             )
+
+        print("\nValidación de integración superada")
 
 
 if __name__ == "__main__":

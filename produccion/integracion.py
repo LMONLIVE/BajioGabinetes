@@ -20,6 +20,7 @@ class ServicioIntegracion:
         self.ordenes = ordenes
         self.materiales = materiales
         self.inventario = inventario
+        self.pedidos.verificador_produccion = self.pedido_listo
 
     def generar_orden(self, id_orden, id_pedido):
         pedido = self.pedidos.buscar_pedido(id_pedido)

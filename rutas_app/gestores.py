@@ -645,83 +645,30 @@ class GestorPedidos:
 
         return True
 
-    def cambiar_estado(self, id_pedido: str, nuevo: str) -> bool:
-        """Valida y guarda una transición sin alterar datos cuando falla.
+    def cambiar_estado(
+        self, id_pedido: str, nuevo: str
+    ) -> bool:
 
-        Returns:
-            True si se cambió el estado; False si el pedido no existe.
-        """
         pedido = self.buscar_pedido(id_pedido)
+
         if pedido is None:
             return False
+
+        if (
+            nuevo.strip().lower() == "en_transito"
+            and pedido.producto.startswith("GAB-")
+        ):
+            verificador = getattr(
+                self, "verificador_produccion", None
+            )
+
+            if verificador is None or not verificador(id_pedido):
+                raise ValueError(
+                    "El pedido requiere una orden de producción terminada"
+                )
 
         candidato = self._copiar_pedido(pedido)
         candidato.cambiar_estado(nuevo)
-        self._confirmar_cambio(pedido, candidato)
-
-        return True
-
-    def actualizar_pedido(
-        self,
-        id_pedido: str,
-        **nuevos_datos: object,
-    ) -> bool:
-        """Corrige un pedido pendiente sin permitir cambios directos de estado.
-
-        Returns:
-            True si se actualizó; False si el pedido no existe.
-
-        Raises:
-            ValueError: Si los campos, datos o relaciones son inválidos,
-                o si el pedido ya no está pendiente.
-            OSError: Si no se puede guardar el archivo.
-        """
-        permitidos = {
-            "id_cliente", "producto", "cantidad", "origen",
-            "destino", "fecha_pedido", "id_ruta",
-        }
-        desconocidos = set(nuevos_datos) - permitidos
-
-        if desconocidos:
-            raise ValueError(
-                f"No se pueden actualizar estos campos: "
-                f"{sorted(desconocidos)}"
-            )
-
-        pedido = self.buscar_pedido(id_pedido)
-        if pedido is None:
-            return False
-
-        if pedido.estado != "pendiente":
-            raise ValueError(
-                "Solo se pueden corregir los datos de un pedido pendiente."
-            )
-
-        if not nuevos_datos:
-            raise ValueError("Se debe indicar al menos un campo.")
-
-        fila = pedido.to_dict()
-
-        for campo, valor in nuevos_datos.items():
-            if campo == "cantidad":
-                if isinstance(valor, bool) or not isinstance(valor, int):
-                    raise ValueError("La cantidad debe ser un entero.")
-                fila[campo] = str(valor)
-            else:
-                if not isinstance(valor, str):
-                    raise ValueError(f"El campo {campo} debe ser texto.")
-                fila[campo] = valor
-
-        clientes = {
-            cliente.id_cliente: cliente
-            for cliente in self.gestor_clientes.listar_clientes()
-        }
-        rutas = {
-            ruta.id_ruta: ruta
-            for ruta in self.gestor_rutas.listar_rutas()
-        }
-
-        candidato = Pedido.from_dict(fila, clientes, rutas)
         self._confirmar_cambio(pedido, candidato)
 
         return True
