@@ -46,7 +46,10 @@ antes de pasar al estado en_transito.
 ## Requisitos
 
 - Python 3.13.
-- Biblioteca estándar de Python.
+- Biblioteca estándar de Python para ejecutar el sistema.
+- pytest, solo para correr las pruebas:
+
+      pip install pytest
 
 ## Ejecución
 
@@ -59,6 +62,35 @@ Desde la carpeta raíz del proyecto:
 
 Las demostraciones utilizan copias temporales de los CSV,
 por lo que no modifican los datos originales.
+
+## Pruebas
+
+La suite de pytest tiene 98 casos repartidos en cuatro archivos:
+
+| Archivo | Qué cubre |
+| --- | --- |
+| `tests/test_inventario.py` | CRUD de materiales, ingresos y retiros, valores límite y alertas de stock mínimo. |
+| `tests/test_pedidos.py` | CRUD de clientes, rutas y pedidos, asignación de rutas, transiciones del pedido y carga por lote. |
+| `tests/test_produccion.py` | Capacidad, límites de tiempo, liberación de órdenes, inspección y transiciones de la orden. |
+| `tests/test_integracion.py` | Flujo completo de PED-0101 entre pedidos, producción e inventario. |
+
+Para correrla, desde la carpeta raíz del proyecto:
+
+    python -m pytest -v
+
+Cada prueba trabaja sobre una copia temporal de la carpeta `datos`
+(ver `tests/conftest.py`), así que el resultado no depende del orden
+de ejecución ni modifica los CSV originales.
+
+## Estructura del proyecto
+
+    inventario/     Módulo P1: modelos y gestores de inventario
+    rutas_app/      Módulo P2: clientes, rutas, pedidos y estados
+    produccion/     Módulo P3: órdenes, estaciones, materiales e integración
+    datos/          Archivos CSV del caso de estudio
+    tests/          Suite de pytest
+    main.py         Resumen del sistema integrado
+    demo_*.py       Demostraciones de producción, validaciones e integración
 
 ## Resultados del caso PED-0101
 
@@ -74,12 +106,15 @@ por lo que no modifican los datos originales.
 
 ## Limitaciones
 
-- Registro individual de inspecciones pendiente.
-- Inventario de producto terminado pendiente.
+- Registro individual de inspecciones pendiente (RN-13).
+- Inventario de producto terminado pendiente (RN-14).
+- Validación de la clave compuesta de materiales.csv pendiente (RN-15).
+- Solicitud de compra automática pendiente (RN-16).
+- PED-0101 sigue sin una ruta compatible en rutas.csv.
 - Despacho y entrega final sin demostración de ejecución.
 - Sin transacciones atómicas entre múltiples archivos CSV.
 - Sin coordinación entre procesos concurrentes.
-- Suite formal de pytest pendiente de integración.
+- Sin una prueba que simule una interrupción durante la escritura de un CSV (RN-12).
 
 ## Código reutilizado
 
